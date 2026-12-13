@@ -56,8 +56,7 @@
      [correct + '/' + cases.length, 'action class correct', correct === cases.length ? 'good' : ''],
      [approvals, 'human approvals used', ''],
      [fmtNumber(Math.round(tokens / cases.length)) + ' tok', 'average per case', ''],
-     [fmtSeconds(seconds / cases.length), 'average wall clock', ''],
-     [state.data.system.model_route[0].replace('gemini-', ''), 'model route', '']].forEach(function (item) {
+     [fmtSeconds(seconds / cases.length), 'average wall clock', '']].forEach(function (item) {
       var box = el('div');
       box.appendChild(el('div', 'k', item[1]));
       box.appendChild(el('div', 'v', item[0]));

@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .tmp/
+docs/frames/
+docs/demo.mp4
+docs/check/

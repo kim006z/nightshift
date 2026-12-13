@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightshift — case room</title>
+<meta name="description" content="Nightshift is a multi-agent on-call responder. This is a replay of real runs: every model call, tool call, guardrail and approval.">
+<link rel="stylesheet" href="web/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1116'/%3E%3Cpath d='M16 7a6 6 0 0 0-6 6v5l-2 3h16l-2-3v-5a6 6 0 0 0-6-6z' fill='%237ee2b8'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">Nightshift<span class="dot">.</span></div>
+    <div class="tagline">an on-call agent that knows when not to page you</div>
+    <nav class="links">
+      <a href="https://github.com/kim006z/nightshift">source</a>
+      <a href="https://github.com/kim006z/nightshift/blob/main/docs/architecture.md">architecture</a>
+      <a href="https://github.com/kim006z/nightshift/blob/main/docs/eval.md">evaluation</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero wrap">
+  <p class="lede">Eight incidents, replayed from real runs.</p>
+  <p class="sub">Every step below — each model call, tool call, guardrail decision and approval — happened in an
+  execution of the system in <code>nightshift/</code>, against a live model. Nothing on this page is a mockup:
+  it is the trace the agent wrote while it worked.</p>
+  <div class="score" id="score"></div>
+</section>
+
+<main class="wrap layout">
+  <aside id="cases" class="cases"></aside>
+  <section class="detail">
+    <div id="case-head" class="case-head"></div>
+    <div class="filters" id="filters">
+      <button data-filter="all" class="on">All</button>
+      <button data-filter="model">Model</button>
+      <button data-filter="tool">Tools</button>
+      <button data-filter="guardrail">Guardrails</button>
+    </div>
+    <ol id="timeline" class="timeline"></ol>
+    <div id="memo" class="memo"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Built by Junghyun Kim for the Zyrelyx Global AI Hackathon. The environment is simulated; the agent is not.</p>
+  <p id="build"></p>
+</footer>
+
+<script src="web/app.js"></script>
+</body>
+</html>

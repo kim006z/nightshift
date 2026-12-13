@@ -1,0 +1,219 @@
+{
+ "case_id": "alert-005",
+ "phase": "silenced",
+ "action_class": "silence",
+ "hypothesis": "",
+ "confidence": 0.0,
+ "approvals": [],
+ "outcomes": [],
+ "memo": {
+  "title": "Duplicate Alert: search-api p95 latency (INC-2291)",
+  "summary": "Alert alert-005 was silenced as a duplicate of INC-2291, which covers the ongoing elasticsearch shard relocation affecting search-api latency.",
+  "impact": "p95 latency reached 410ms against a 300ms threshold; no errors reported.",
+  "timeline": [
+   "2026-12-13T02:40:00Z: Elasticsearch shard relocation detected (2 of 6 shards).",
+   "2026-12-13T02:41:00Z: INC-2291 opened for shard relocation.",
+   "2026-12-13T02:45:00Z: alert-005 triggered and silenced due to INC-2291."
+  ],
+  "next_steps": [
+   "Monitor INC-2291 for shard relocation completion.",
+   "Verify p95 latency returns to baseline (<300ms) once relocation finishes."
+  ],
+  "resolution": "Silenced per runbook rb-dup; incident INC-2291 is the primary tracking ticket."
+ },
+ "tokens": 2349,
+ "model_calls": 3,
+ "tool_calls": 2,
+ "elapsed_s": 7.77,
+ "degraded_reason": "",
+ "trace": [
+  {
+   "seq": 1,
+   "t": 0.0,
+   "kind": "case_start",
+   "alert": {
+    "title": "search-api p95 latency above threshold (duplicate)",
+    "service": "search-api",
+    "signal": "latency_p95",
+    "value": 410,
+    "threshold": 300,
+    "severity": "page",
+    "at": "2026-12-13T02:45:00Z"
+   },
+   "policy": {
+    "approval_available": true,
+    "approvers": {
+     "read": [
+      "oncall"
+     ],
+     "safe_write": [
+      "oncall"
+     ],
+     "destructive": [
+      "oncall-lead"
+     ]
+    }
+   }
+  },
+  {
+   "seq": 2,
+   "t": 2.237,
+   "kind": "model",
+   "agent": "triage",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 325,
+   "tokens_out": 39,
+   "latency_ms": 2235,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 3,
+   "t": 2.237,
+   "kind": "decision",
+   "agent": "triage",
+   "decision": "silence",
+   "reason": "The alert is explicitly marked as a duplicate, indicating an existing incident is already being tracked.",
+   "signal": "latency_p95"
+  },
+  {
+   "seq": 4,
+   "t": 2.237,
+   "kind": "tool",
+   "agent": "coordinator",
+   "tool": "find_runbook",
+   "args": {
+    "symptom": "search-api p95 latency above threshold (duplicate)"
+   },
+   "call_id": "tc_01",
+   "ok": true,
+   "data": {
+    "symptom": "search-api p95 latency above threshold (duplicate)",
+    "runbook": {
+     "id": "rb-dup",
+     "title": "Duplicate alerts",
+     "preferred_action": "silence",
+     "body": "If an incident is already open for the same service and signal, do not page again. Add a note to the open incident instead. Paging twice splits the response."
+    },
+    "score": 0.29
+   },
+   "latency_ms": 0,
+   "policy": "silence-check"
+  },
+  {
+   "seq": 5,
+   "t": 2.237,
+   "kind": "tool",
+   "agent": "coordinator",
+   "tool": "search_logs",
+   "args": {
+    "query": "search-api p95 latency above threshold (duplicate)",
+    "service": "search-api",
+    "limit": 5
+   },
+   "call_id": "tc_02",
+   "ok": true,
+   "data": {
+    "query": "search-api p95 latency above threshold (duplicate)",
+    "service": "search-api",
+    "matches": [
+     {
+      "t": "2026-12-13T02:44:00Z",
+      "service": "search-api",
+      "level": "info",
+      "msg": "p95 410ms while relocation runs, no errors",
+      "score": 1.29
+     },
+     {
+      "t": "2026-12-13T02:42:00Z",
+      "service": "search-api",
+      "level": "info",
+      "msg": "query queue depth stable at 12",
+      "score": 0.12
+     },
+     {
+      "t": "2026-12-13T02:40:00Z",
+      "service": "search-api",
+      "level": "warn",
+      "msg": "elasticsearch shard relocation in progress (2 of 6 shards)",
+      "score": 0.1
+     },
+     {
+      "t": "2026-12-13T02:41:00Z",
+      "service": "search-api",
+      "level": "info",
+      "msg": "incident INC-2291 already open for shard relocation, owned by storefront-oncall",
+      "score": 0.1
+     }
+    ],
+    "note": "4 matching lines"
+   },
+   "latency_ms": 0,
+   "policy": "silence-check"
+  },
+  {
+   "seq": 6,
+   "t": 6.558,
+   "kind": "model",
+   "agent": "triage-confirm",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 835,
+   "tokens_out": 67,
+   "latency_ms": 1547,
+   "attempts": 3,
+   "repaired": false
+  },
+  {
+   "seq": 7,
+   "t": 6.558,
+   "kind": "decision",
+   "agent": "triage-confirm",
+   "decision": "silence",
+   "reason": "The alert is a duplicate of an existing open incident INC-2291, which is already being handled by the storefront-oncall team for the ongoing shard relocation.",
+   "signal": "incident INC-2291"
+  },
+  {
+   "seq": 8,
+   "t": 7.773,
+   "kind": "model",
+   "agent": "scribe",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 792,
+   "tokens_out": 291,
+   "latency_ms": 1213,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 9,
+   "t": 7.773,
+   "kind": "memo",
+   "title": "Duplicate Alert: search-api p95 latency (INC-2291)",
+   "summary": "Alert alert-005 was silenced as a duplicate of INC-2291, which covers the ongoing elasticsearch shard relocation affecting search-api latency.",
+   "impact": "p95 latency reached 410ms against a 300ms threshold; no errors reported.",
+   "resolution": "Silenced per runbook rb-dup; incident INC-2291 is the primary tracking ticket."
+  },
+  {
+   "seq": 10,
+   "t": 7.773,
+   "kind": "case_end",
+   "phase": "silenced",
+   "action_class": "silence",
+   "summary": {
+    "events": 9,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "guardrails": 0,
+    "elapsed_s": 7.77
+   }
+  }
+ ],
+ "trace_summary": {
+  "case_start": 1,
+  "model": 3,
+  "decision": 2,
+  "tool": 2,
+  "memo": 1,
+  "case_end": 1
+ }
+}

@@ -1,0 +1,415 @@
+{
+ "case_id": "alert-007",
+ "phase": "closed",
+ "action_class": "feature_flag_off",
+ "hypothesis": "The new checkout_v2 feature flag is causing 500 errors due to a TypeError (cart.items undefined) in the checkout-api service for users in the enabled cohort.",
+ "confidence": 1.0,
+ "approvals": [
+  {
+   "proposal_id": "prop_b7e8bf29",
+   "approver": "oncall",
+   "risk": "safe_write",
+   "action": "feature_flag_off"
+  }
+ ],
+ "outcomes": [
+  {
+   "proposal_id": "prop_b7e8bf29",
+   "status": "executed",
+   "outcome": {
+    "action": "feature_flag_off",
+    "target": "checkout-api",
+    "result": "flag disabled",
+    "flag": "checkout_v2"
+   }
+  }
+ ],
+ "memo": {
+  "title": "Incident alert-007: checkout-api 5xx errors via checkout_v2 flag",
+  "summary": "The checkout_v2 feature flag caused 500 errors due to a TypeError (cart.items undefined) for users in the enabled cohort.",
+  "impact": "32% error rate on POST /v2/checkout for 25% of traffic starting at 15:02 UTC.",
+  "timeline": [
+   "2026-12-13T15:02:00Z: checkout_v2 flag enabled for 25% of traffic.",
+   "2026-12-13T15:14:00Z: First observed TypeError: cart.items undefined in logs.",
+   "2026-12-13T15:20:00Z: Alert triggered (error_rate 0.32 > 0.02).",
+   "2026-12-13T15:21:00Z: checkout_v2 flag disabled via prop_b7e8bf29."
+  ],
+  "next_steps": [
+   "Investigate why cart.items is undefined in the v2 checkout path.",
+   "Verify fix in staging environment before re-enabling checkout_v2."
+  ],
+  "resolution": "Feature flag checkout_v2 was disabled, restoring service to the v1 path."
+ },
+ "tokens": 7029,
+ "model_calls": 8,
+ "tool_calls": 4,
+ "elapsed_s": 33.52,
+ "degraded_reason": "",
+ "trace": [
+  {
+   "seq": 1,
+   "t": 0.0,
+   "kind": "case_start",
+   "alert": {
+    "title": "new checkout endpoint 5xx only for flag cohort",
+    "service": "checkout-api",
+    "signal": "error_rate",
+    "value": 0.32,
+    "threshold": 0.02,
+    "severity": "page",
+    "at": "2026-12-13T15:20:00Z"
+   },
+   "policy": {
+    "approval_available": true,
+    "approvers": {
+     "read": [
+      "oncall"
+     ],
+     "safe_write": [
+      "oncall"
+     ],
+     "destructive": [
+      "oncall-lead"
+     ]
+    }
+   }
+  },
+  {
+   "seq": 2,
+   "t": 4.465,
+   "kind": "model",
+   "agent": "triage",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 344,
+   "tokens_out": 61,
+   "latency_ms": 4463,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 3,
+   "t": 4.465,
+   "kind": "decision",
+   "agent": "triage",
+   "decision": "act",
+   "reason": "The error rate of 0.32 significantly exceeds the 0.02 threshold for a tier 1 service, indicating a critical failure in the checkout flow.",
+   "signal": "error_rate"
+  },
+  {
+   "seq": 4,
+   "t": 5.722,
+   "kind": "model",
+   "agent": "investigator",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 480,
+   "tokens_out": 85,
+   "latency_ms": 1256,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 5,
+   "t": 5.722,
+   "kind": "tool",
+   "agent": "investigator",
+   "tool": "recent_deploys",
+   "args": {
+    "service": "checkout-api"
+   },
+   "call_id": "tc_01",
+   "ok": true,
+   "data": {
+    "service": "checkout-api",
+    "hours": 6,
+    "deploys": [
+     {
+      "service": "checkout-api",
+      "at": "2026-12-13T15:02:00Z",
+      "age_hours": 0.3,
+      "sha": "flag:checkout_v2",
+      "previous_sha": "flag:checkout_v2 (25% -> 0%)",
+      "author": "release-bot",
+      "summary": "Feature flag checkout_v2 rolled out to 25% of traffic"
+     }
+    ],
+    "note": "1 deploy(s)",
+    "ignored_arguments": [
+     "symptom"
+    ]
+   },
+   "latency_ms": 0
+  },
+  {
+   "seq": 6,
+   "t": 19.821,
+   "kind": "model",
+   "agent": "investigator",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 636,
+   "tokens_out": 102,
+   "latency_ms": 14096,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 7,
+   "t": 22.046,
+   "kind": "model",
+   "agent": "arg-repair",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 270,
+   "tokens_out": 26,
+   "latency_ms": 2223,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 8,
+   "t": 22.046,
+   "kind": "guardrail",
+   "stage": "arguments",
+   "action": "repair",
+   "tool": "search_logs",
+   "detail": "missing arguments: query"
+  },
+  {
+   "seq": 9,
+   "t": 22.046,
+   "kind": "tool",
+   "agent": "investigator",
+   "tool": "search_logs",
+   "args": {
+    "query": "error AND checkout_v2",
+    "service": "checkout-api"
+   },
+   "call_id": "tc_03",
+   "ok": true,
+   "data": {
+    "query": "error AND checkout_v2",
+    "service": "checkout-api",
+    "matches": [
+     {
+      "t": "2026-12-13T15:14:00Z",
+      "service": "checkout-api",
+      "level": "error",
+      "msg": "POST /v2/checkout 500 for cohort checkout_v2=true, TypeError: cart.items undefined",
+      "score": 1.07
+     },
+     {
+      "t": "2026-12-13T15:18:00Z",
+      "service": "checkout-api",
+      "level": "error",
+      "msg": "POST /v2/checkout 500 for cohort checkout_v2=true, TypeError: cart.items undefined",
+      "score": 1.07
+     },
+     {
+      "t": "2026-12-13T15:15:00Z",
+      "service": "checkout-api",
+      "level": "info",
+      "msg": "POST /v1/checkout 200 for cohort checkout_v2=false",
+      "score": 0.3
+     },
+     {
+      "t": "2026-12-13T15:16:00Z",
+      "service": "checkout-api",
+      "level": "info",
+      "msg": "feature flag checkout_v2 enabled for 25% of traffic at 15:02",
+      "score": 0.3
+     }
+    ],
+    "note": "4 matching lines"
+   },
+   "latency_ms": 0
+  },
+  {
+   "seq": 10,
+   "t": 27.089,
+   "kind": "model",
+   "agent": "investigator",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 995,
+   "tokens_out": 113,
+   "latency_ms": 5041,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 11,
+   "t": 27.089,
+   "kind": "finding_end",
+   "agent": "investigator",
+   "why": "The logs confirm the error is caused by a code defect (TypeError) introduced by the checkout_v2 feature flag. The evidence is sufficient to identify the root cause as the new deployment."
+  },
+  {
+   "seq": 12,
+   "t": 27.089,
+   "kind": "tool",
+   "agent": "coordinator",
+   "tool": "find_runbook",
+   "args": {
+    "symptom": "new checkout endpoint 5xx only for flag cohort"
+   },
+   "call_id": "tc_04",
+   "ok": true,
+   "data": {
+    "symptom": "new checkout endpoint 5xx only for flag cohort",
+    "runbook": {
+     "id": "rb-flag",
+     "title": "Feature flag regression",
+     "preferred_action": "feature_flag_off",
+     "body": "When errors are isolated to a flag cohort, switch the flag off. It is the smallest reversible action and returns traffic to the known-good path in seconds. Do not roll back code that was not deployed."
+    },
+    "score": 0.76
+   },
+   "latency_ms": 0,
+   "policy": "required-evidence"
+  },
+  {
+   "seq": 13,
+   "t": 28.338,
+   "kind": "model",
+   "agent": "diagnostician",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 989,
+   "tokens_out": 331,
+   "latency_ms": 1247,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 14,
+   "t": 28.338,
+   "kind": "hypothesis",
+   "hypothesis": "The new checkout_v2 feature flag is causing 500 errors due to a TypeError (cart.items undefined) in the checkout-api service for users in the enabled cohort.",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "claim": "The checkout_v2 feature flag was enabled for 25% of traffic at 15:02.",
+     "tool_call_id": "tc_01"
+    },
+    {
+     "claim": "Logs confirm 500 errors for the checkout_v2 cohort specifically due to 'TypeError: cart.items undefined'.",
+     "tool_call_id": "tc_03"
+    },
+    {
+     "claim": "The runbook for feature flag regressions prescribes disabling the flag as the preferred action.",
+     "tool_call_id": "tc_04"
+    }
+   ],
+   "plan": [
+    {
+     "action": "feature_flag_off",
+     "target": "checkout-api",
+     "risk": "safe_write",
+     "why": "The runbook mandates disabling the flag to immediately restore service for the affected cohort.",
+     "params": {
+      "flag": "checkout_v2",
+      "reason": "Resolving 500 errors caused by TypeError: cart.items undefined"
+     }
+    }
+   ]
+  },
+  {
+   "seq": 15,
+   "t": 28.977,
+   "kind": "model",
+   "agent": "critic",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 1146,
+   "tokens_out": 54,
+   "latency_ms": 637,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 16,
+   "t": 28.977,
+   "kind": "guardrail",
+   "stage": "critic",
+   "action": "approve",
+   "problems": [],
+   "notes": "Diagnosis is supported by deployment timing and explicit error logs. The proposed action is the least destructive and follows the standard runbook procedure for feature flag regressions."
+  },
+  {
+   "seq": 17,
+   "t": 28.977,
+   "kind": "approval",
+   "proposal": "prop_b7e8bf29",
+   "approver": "oncall",
+   "action": "feature_flag_off",
+   "target": "checkout-api",
+   "risk": "safe_write"
+  },
+  {
+   "seq": 18,
+   "t": 28.977,
+   "kind": "tool",
+   "agent": "executor",
+   "tool": "execute_action",
+   "args": {
+    "proposal_id": "prop_b7e8bf29",
+    "approver": "oncall"
+   },
+   "call_id": "tc_06",
+   "ok": true,
+   "data": {
+    "proposal_id": "prop_b7e8bf29",
+    "status": "executed",
+    "outcome": {
+     "action": "feature_flag_off",
+     "target": "checkout-api",
+     "result": "flag disabled",
+     "flag": "checkout_v2"
+    }
+   },
+   "latency_ms": 0
+  },
+  {
+   "seq": 19,
+   "t": 33.523,
+   "kind": "model",
+   "agent": "scribe",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 1060,
+   "tokens_out": 337,
+   "latency_ms": 4543,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 20,
+   "t": 33.523,
+   "kind": "memo",
+   "title": "Incident alert-007: checkout-api 5xx errors via checkout_v2 flag",
+   "summary": "The checkout_v2 feature flag caused 500 errors due to a TypeError (cart.items undefined) for users in the enabled cohort.",
+   "impact": "32% error rate on POST /v2/checkout for 25% of traffic starting at 15:02 UTC.",
+   "resolution": "Feature flag checkout_v2 was disabled, restoring service to the v1 path."
+  },
+  {
+   "seq": 21,
+   "t": 33.524,
+   "kind": "case_end",
+   "phase": "closed",
+   "action_class": "feature_flag_off",
+   "summary": {
+    "events": 20,
+    "model_calls": 8,
+    "tool_calls": 4,
+    "guardrails": 2,
+    "elapsed_s": 33.52
+   }
+  }
+ ],
+ "trace_summary": {
+  "case_start": 1,
+  "model": 8,
+  "decision": 1,
+  "tool": 4,
+  "guardrail": 2,
+  "finding_end": 1,
+  "hypothesis": 1,
+  "approval": 1,
+  "memo": 1,
+  "case_end": 1
+ }
+}

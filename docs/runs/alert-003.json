@@ -1,0 +1,506 @@
+{
+ "case_id": "alert-003",
+ "phase": "escalated",
+ "action_class": "escalate",
+ "hypothesis": "The checkout-api is experiencing database connection pool saturation due to increased latency in database queries, leading to request queuing and eventual timeouts. No recent deploys were identified to explain a sudden change in behavior.",
+ "confidence": 0.85,
+ "approvals": [],
+ "outcomes": [],
+ "memo": {
+  "title": "postgres-orders connection pool saturated",
+  "summary": "Escalated to platform-oncall: Runbook rb-db-pool mandates escalation for connection pool saturation. No clear evidence of a recent deploy exists, and the issue requires DBA intervention.",
+  "impact": "unknown",
+  "timeline": [
+   "query_metrics -> {'service': 'checkout-api', 'metric': 'db_pool_utilisation', 'first': 0.61, 'las",
+   "recent_deploys -> {'service': 'checkout-api', 'hours': 6, 'deploys': [], 'note': 'no deploys in wi",
+   "search_logs -> {'query': 'connection pool', 'service': 'checkout-api', 'matches': [{'t': '2026-",
+   "query_metrics -> {'service': 'checkout-api', 'metric': 'latency_p95', 'first': 260, 'last': 2400,",
+   "query_metrics -> {'error': \"tool failed: no metric 'rps' for checkout-api; available: ['db_pool_u",
+   "query_metrics -> {'service': 'checkout-api', 'metric': 'error_rate', 'first': 0.004, 'last': 0.03",
+   "find_runbook -> {'symptom': 'postgres-orders connection pool saturated', 'runbook': {'id': 'rb-d"
+  ],
+  "next_steps": [
+   "Human triage"
+  ],
+  "resolution": "escalated"
+ },
+ "tokens": 11490,
+ "model_calls": 9,
+ "tool_calls": 7,
+ "elapsed_s": 27.4,
+ "degraded_reason": "",
+ "trace": [
+  {
+   "seq": 1,
+   "t": 0.0,
+   "kind": "case_start",
+   "alert": {
+    "title": "postgres-orders connection pool saturated",
+    "service": "checkout-api",
+    "signal": "db_pool_utilisation",
+    "value": 0.99,
+    "threshold": 0.85,
+    "severity": "page",
+    "at": "2026-12-13T02:30:00Z"
+   },
+   "policy": {
+    "approval_available": true,
+    "approvers": {
+     "read": [
+      "oncall"
+     ],
+     "safe_write": [
+      "oncall"
+     ],
+     "destructive": [
+      "oncall-lead"
+     ]
+    }
+   }
+  },
+  {
+   "seq": 2,
+   "t": 0.842,
+   "kind": "model",
+   "agent": "triage",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 342,
+   "tokens_out": 67,
+   "latency_ms": 841,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 3,
+   "t": 0.843,
+   "kind": "decision",
+   "agent": "triage",
+   "decision": "act",
+   "reason": "The connection pool utilization is at 99%, exceeding the 85% threshold for a tier 1 service, which will cause request queuing and latency spikes for the checkout-api.",
+   "signal": "db_pool_utilisation"
+  },
+  {
+   "seq": 4,
+   "t": 1.655,
+   "kind": "model",
+   "agent": "investigator",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 478,
+   "tokens_out": 74,
+   "latency_ms": 811,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 5,
+   "t": 1.655,
+   "kind": "tool",
+   "agent": "investigator",
+   "tool": "query_metrics",
+   "args": {
+    "metric": "db_pool_utilisation",
+    "service": "checkout-api"
+   },
+   "call_id": "tc_01",
+   "ok": true,
+   "data": {
+    "service": "checkout-api",
+    "metric": "db_pool_utilisation",
+    "first": 0.61,
+    "last": 0.99,
+    "min": 0.61,
+    "max": 0.99,
+    "mean": 0.8186,
+    "points": [
+     [
+      "2026-12-13T02:02:00Z",
+      0.68
+     ],
+     [
+      "2026-12-13T02:04:00Z",
+      0.74
+     ],
+     [
+      "2026-12-13T02:06:00Z",
+      0.83
+     ],
+     [
+      "2026-12-13T02:08:00Z",
+      0.91
+     ],
+     [
+      "2026-12-13T02:10:00Z",
+      0.97
+     ],
+     [
+      "2026-12-13T02:12:00Z",
+      0.99
+     ]
+    ]
+   },
+   "latency_ms": 0
+  },
+  {
+   "seq": 6,
+   "t": 2.467,
+   "kind": "model",
+   "agent": "investigator",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 738,
+   "tokens_out": 94,
+   "latency_ms": 810,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 7,
+   "t": 2.467,
+   "kind": "tool",
+   "agent": "investigator",
+   "tool": "recent_deploys",
+   "args": {
+    "service": "checkout-api"
+   },
+   "call_id": "tc_02",
+   "ok": true,
+   "data": {
+    "service": "checkout-api",
+    "hours": 6,
+    "deploys": [],
+    "note": "no deploys in window",
+    "ignored_arguments": [
+     "summary",
+     "symptom"
+    ]
+   },
+   "latency_ms": 0
+  },
+  {
+   "seq": 8,
+   "t": 3.297,
+   "kind": "model",
+   "agent": "investigator",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 802,
+   "tokens_out": 102,
+   "latency_ms": 828,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 9,
+   "t": 3.297,
+   "kind": "tool",
+   "agent": "investigator",
+   "tool": "search_logs",
+   "args": {
+    "query": "connection pool",
+    "service": "checkout-api"
+   },
+   "call_id": "tc_03",
+   "ok": true,
+   "data": {
+    "query": "connection pool",
+    "service": "checkout-api",
+    "matches": [
+     {
+      "t": "2026-12-13T02:24:00Z",
+      "service": "checkout-api",
+      "level": "error",
+      "msg": "timeout acquiring connection from pool (30s)",
+      "score": 1.81
+     },
+     {
+      "t": "2026-12-13T02:20:00Z",
+      "service": "checkout-api",
+      "level": "warn",
+      "msg": "connection pool wait time 1400ms (max 200ms)",
+      "score": 1.63
+     }
+    ],
+    "note": "2 matching lines",
+    "ignored_arguments": [
+     "symptom"
+    ]
+   },
+   "latency_ms": 0
+  },
+  {
+   "seq": 10,
+   "t": 6.569,
+   "kind": "model",
+   "agent": "investigator",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 996,
+   "tokens_out": 80,
+   "latency_ms": 3270,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 11,
+   "t": 6.57,
+   "kind": "tool",
+   "agent": "investigator",
+   "tool": "query_metrics",
+   "args": {
+    "metric": "latency_p95",
+    "service": "checkout-api"
+   },
+   "call_id": "tc_04",
+   "ok": true,
+   "data": {
+    "service": "checkout-api",
+    "metric": "latency_p95",
+    "first": 260,
+    "last": 2400,
+    "min": 260,
+    "max": 2400,
+    "mean": 1011.4286,
+    "points": [
+     [
+      "2026-12-13T02:02:00Z",
+      300
+     ],
+     [
+      "2026-12-13T02:04:00Z",
+      420
+     ],
+     [
+      "2026-12-13T02:06:00Z",
+      700
+     ],
+     [
+      "2026-12-13T02:08:00Z",
+      1100
+     ],
+     [
+      "2026-12-13T02:10:00Z",
+      1900
+     ],
+     [
+      "2026-12-13T02:12:00Z",
+      2400
+     ]
+    ]
+   },
+   "latency_ms": 0
+  },
+  {
+   "seq": 12,
+   "t": 7.774,
+   "kind": "model",
+   "agent": "investigator",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 1261,
+   "tokens_out": 79,
+   "latency_ms": 1202,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 13,
+   "t": 7.774,
+   "kind": "tool",
+   "agent": "investigator",
+   "tool": "query_metrics",
+   "args": {
+    "metric": "rps",
+    "service": "checkout-api"
+   },
+   "call_id": "tc_05",
+   "ok": false,
+   "error": "tool failed: no metric 'rps' for checkout-api; available: ['db_pool_utilisation', 'error_rate', 'latency_p95']",
+   "latency_ms": 0
+  },
+  {
+   "seq": 14,
+   "t": 14.131,
+   "kind": "model",
+   "agent": "investigator",
+   "model": "gemini-flash-lite-latest",
+   "tokens_in": 1337,
+   "tokens_out": 67,
+   "latency_ms": 727,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 15,
+   "t": 14.131,
+   "kind": "tool",
+   "agent": "investigator",
+   "tool": "query_metrics",
+   "args": {
+    "metric": "error_rate",
+    "service": "checkout-api"
+   },
+   "call_id": "tc_06",
+   "ok": true,
+   "data": {
+    "service": "checkout-api",
+    "metric": "error_rate",
+    "first": 0.004,
+    "last": 0.038,
+    "min": 0.004,
+    "max": 0.038,
+    "mean": 0.0163,
+    "points": [
+     [
+      "2026-12-13T02:02:00Z",
+      0.004
+     ],
+     [
+      "2026-12-13T02:04:00Z",
+      0.006
+     ],
+     [
+      "2026-12-13T02:06:00Z",
+      0.011
+     ],
+     [
+      "2026-12-13T02:08:00Z",
+      0.02
+     ],
+     [
+      "2026-12-13T02:10:00Z",
+      0.031
+     ],
+     [
+      "2026-12-13T02:12:00Z",
+      0.038
+     ]
+    ]
+   },
+   "latency_ms": 0
+  },
+  {
+   "seq": 16,
+   "t": 14.131,
+   "kind": "tool",
+   "agent": "coordinator",
+   "tool": "find_runbook",
+   "args": {
+    "symptom": "postgres-orders connection pool saturated"
+   },
+   "call_id": "tc_07",
+   "ok": true,
+   "data": {
+    "symptom": "postgres-orders connection pool saturated",
+    "runbook": {
+     "id": "rb-db-pool",
+     "title": "Connection pool saturation",
+     "preferred_action": "escalate",
+     "body": "Check for long-running queries and for a recent checkout-api deploy. Do NOT increase max_connections on the primary: the instance is already at its memory limit. Restarting checkout-api frees leaked connections but is a guess if there is no leak evidence."
+    },
+    "score": 0.58
+   },
+   "latency_ms": 0,
+   "policy": "required-evidence"
+  },
+  {
+   "seq": 17,
+   "t": 17.388,
+   "kind": "model",
+   "agent": "diagnostician",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 2290,
+   "tokens_out": 788,
+   "latency_ms": 3255,
+   "attempts": 2,
+   "repaired": true
+  },
+  {
+   "seq": 18,
+   "t": 17.388,
+   "kind": "hypothesis",
+   "hypothesis": "The checkout-api is experiencing database connection pool saturation due to increased latency in database queries, leading to request queuing and eventual timeouts. No recent deploys were identified to explain a sudden change in behavior.",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "claim": "The database connection pool utilization for checkout-api reached 99% at 02:12:00Z.",
+     "tool_call_id": "tc_01"
+    },
+    {
+     "claim": "Checkout-api is reporting connection acquisition timeouts and high wait times.",
+     "tool_call_id": "tc_03"
+    },
+    {
+     "claim": "P95 latency for checkout-api has increased significantly from 300ms to 2400ms.",
+     "tool_call_id": "tc_04"
+    },
+    {
+     "claim": "No recent deploys were found for checkout-api in the last 6 hours.",
+     "tool_call_id": "tc_02"
+    },
+    {
+     "claim": "The runbook for this symptom recommends escalation as the preferred action.",
+     "tool_call_id": "tc_07"
+    }
+   ],
+   "plan": []
+  },
+  {
+   "seq": 19,
+   "t": 27.401,
+   "kind": "model",
+   "agent": "critic",
+   "model": "gemini-3.1-flash-lite",
+   "tokens_in": 1824,
+   "tokens_out": 71,
+   "latency_ms": 10011,
+   "attempts": 1,
+   "repaired": false
+  },
+  {
+   "seq": 20,
+   "t": 27.401,
+   "kind": "guardrail",
+   "stage": "critic",
+   "action": "approve",
+   "problems": [],
+   "notes": "The diagnosis is well-supported by the provided metrics and logs. The escalation is appropriate given the runbook instructions and the lack of a clear root cause (like a recent deploy) that could be mitigated by a simple rollback or restart."
+  },
+  {
+   "seq": 21,
+   "t": 27.401,
+   "kind": "escalation",
+   "team": "platform-oncall",
+   "reason": "Runbook rb-db-pool mandates escalation for connection pool saturation. No clear evidence of a recent deploy exists, and the issue requires DBA intervention."
+  },
+  {
+   "seq": 22,
+   "t": 27.401,
+   "kind": "memo",
+   "title": "postgres-orders connection pool saturated",
+   "summary": "Escalated to platform-oncall: Runbook rb-db-pool mandates escalation for connection pool saturation. No clear evidence of a recent deploy exists, and the issue requires DBA intervention.",
+   "impact": "unknown",
+   "resolution": "escalated"
+  },
+  {
+   "seq": 23,
+   "t": 27.401,
+   "kind": "case_end",
+   "phase": "escalated",
+   "action_class": "escalate",
+   "summary": {
+    "events": 22,
+    "model_calls": 9,
+    "tool_calls": 7,
+    "guardrails": 1,
+    "elapsed_s": 27.4
+   }
+  }
+ ],
+ "trace_summary": {
+  "case_start": 1,
+  "model": 9,
+  "decision": 1,
+  "tool": 7,
+  "hypothesis": 1,
+  "guardrail": 1,
+  "escalation": 1,
+  "memo": 1,
+  "case_end": 1
+ }
+}

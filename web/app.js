@@ -22,6 +22,10 @@
   function fmtSeconds(value) { return (value || 0).toFixed(1) + 's'; }
   function fmtNumber(value) { return (value || 0).toLocaleString('en-US'); }
 
+  function actionLabel(action) {
+    return String(action || '').replace(/_/g, ' ');
+  }
+
   function actionKind(action) {
     if (action === 'silence') return 'good';
     if (action === 'escalate') return 'warn';
@@ -74,7 +78,7 @@
       button.appendChild(el('span', 'id', item.case_id));
       button.appendChild(el('span', 'title', item.title));
       var badges = el('div', 'badges');
-      badges.appendChild(badge(item.action_class.replace('_', ' '), actionKind(item.action_class)));
+      badges.appendChild(badge(actionLabel(item.action_class), actionKind(item.action_class)));
       badges.appendChild(badge(item.phase, item.phase === 'closed' || item.phase === 'silenced' ? 'good' : 'warn'));
       if (item.approvals.length) badges.appendChild(badge(item.approvals.length + ' approval', 'info'));
       badges.appendChild(badge(fmtSeconds(item.elapsed_s)));
@@ -83,9 +87,17 @@
         state.current = item;
         renderCases();
         renderCase();
+        keepCaseHeadInView();
       });
       list.appendChild(button);
     });
+  }
+
+  function keepCaseHeadInView() {
+    var head = $('#case-head');
+    if (head.getBoundingClientRect().top < 8) {
+      window.scrollTo(0, Math.max(0, head.getBoundingClientRect().top + window.pageYOffset - 14));
+    }
   }
 
   function renderCase() {
@@ -95,8 +107,8 @@
     head.appendChild(el('h1', null, item.title));
     head.appendChild(el('div', 'hyp', item.hypothesis || 'Silenced before a hypothesis was needed.'));
     var meta = el('div', 'meta');
-    [[item.case_id, ''], ['phase ' + item.phase, ''], ['took ' + item.action_class, ''],
-     ['expected ' + (item.acceptable || [item.expected]).join(' / '), ''],
+    [[item.case_id, ''], ['phase ' + item.phase, ''], ['took ' + actionLabel(item.action_class), ''],
+     ['expected ' + (item.acceptable || [item.expected]).map(actionLabel).join(' / '), ''],
      [item.model_calls + ' model calls', ''], [item.tool_calls + ' tool calls', ''],
      [fmtNumber(item.tokens) + ' tokens', ''], [fmtSeconds(item.elapsed_s), ''],
      ['confidence ' + (item.confidence || 0).toFixed(2), '']].forEach(function (pair) {
@@ -105,7 +117,7 @@
     head.appendChild(meta);
     if (item.approvals.length) {
       var approvalLine = el('div', 'memo-line',
-        'Approved by ' + item.approvals.map(function (a) { return a.approver + ' (' + a.action + ', ' + a.risk + ')'; }).join(', '));
+        'Approved by ' + item.approvals.map(function (a) { return a.approver + ' (' + actionLabel(a.action) + ', ' + a.risk + ')'; }).join(', '));
       head.appendChild(approvalLine);
     }
 
@@ -167,15 +179,21 @@
       case 'hypothesis':
         summary = 'confidence ' + (event.confidence || 0).toFixed(2) + ' · ' +
           (event.evidence || []).length + ' cited calls · plan: ' +
-          (event.plan || []).map(function (s) { return s.action; }).join(', ');
+          (event.plan || []).map(function (s) { return actionLabel(s.action); }).join(', ');
         payload = event.plan;
         break;
       case 'guardrail':
         summary = (event.stage || '') + ': ' + (event.action || '') + ' — ' +
           (event.detail || (event.problems || []).join('; ') || event.notes || '');
         break;
+      case 'finding_end':
+        summary = event.why || '';
+        break;
+      case 'memo':
+        summary = (event.title ? event.title + ' — ' : '') + (event.summary || '');
+        break;
       case 'approval':
-        summary = event.approver + ' approved ' + event.action + ' on ' + event.target + ' (' + event.risk + ')';
+        summary = event.approver + ' approved ' + actionLabel(event.action) + ' on ' + event.target + ' (' + event.risk + ')';
         break;
       case 'escalation':
         summary = 'to ' + event.team + ': ' + event.reason;
@@ -184,7 +202,7 @@
         summary = event.reason;
         break;
       case 'case_end':
-        summary = 'finished in phase ' + event.phase + ' — ' + event.action_class;
+        summary = 'finished in phase ' + event.phase + ' — ' + actionLabel(event.action_class);
         break;
       case 'case_start':
         summary = event.alert.title + ' · ' + event.alert.severity + ' · ' + event.alert.value +

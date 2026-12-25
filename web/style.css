@@ -45,6 +45,9 @@ header .wrap { display: flex; align-items: baseline; gap: 18px; padding: 18px 28
 .layout { display: grid; grid-template-columns: 290px 1fr; gap: 26px; padding-bottom: 60px; }
 
 .cases { display: flex; flex-direction: column; gap: 6px; }
+@media (min-width: 901px) and (min-height: 1040px) {
+  .cases { position: sticky; top: 14px; align-self: start; }
+}
 .case {
   text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
   padding: 10px 12px; cursor: pointer; color: var(--ink); font: inherit;
@@ -107,6 +110,6 @@ footer p { margin: 0 0 4px; }
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
-  .cases { flex-direction: row; overflow-x: auto; }
+  .cases { flex-direction: row; overflow-x: auto; scroll-snap-type: x proximity; }
   .case { min-width: 230px; }
 }

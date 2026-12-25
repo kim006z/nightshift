@@ -7,8 +7,8 @@ Nightshift is a multi-agent incident responder. An alert arrives; a coordinator 
 Built for the **Zyrelyx Global AI Hackathon** (December 2026).
 
 - Live case room (replays of real runs): https://kim006z.github.io/nightshift/
+- Demo video (screen recording of the live case room, 2:05): https://youtu.be/UL7ofiT7zfI
 - Evaluation: `docs/eval.md` · Architecture: `docs/architecture.md`
-- Architecture: `docs/architecture.md`
 
 ---
 

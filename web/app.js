@@ -177,9 +177,10 @@
         summary = '"' + event.decision + '" — ' + event.reason;
         break;
       case 'hypothesis':
+        var planSteps = (event.plan || []).map(function (s) { return actionLabel(s.action); });
         summary = 'confidence ' + (event.confidence || 0).toFixed(2) + ' · ' +
           (event.evidence || []).length + ' cited calls · plan: ' +
-          (event.plan || []).map(function (s) { return actionLabel(s.action); }).join(', ');
+          (planSteps.length ? planSteps.join(', ') : 'none proposed');
         payload = event.plan;
         break;
       case 'guardrail':
